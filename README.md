@@ -1,8 +1,15 @@
 ---
+title: EcoRoute Environment Server
+emoji: 🚚
+colorFrom: green
+colorTo: blue
 sdk: docker
+pinned: false
+app_port: 8000
+base_path: /web
+tags:
+  - openenv
 ---
-# 🚚 EcoRoute — Green Grid Logistics Simulator
-
 ## Why I Built This
 As a first-year student from Belagavi, I wanted to model a problem that actually matters. 
 India is rapidly adopting electric vehicles for last-mile delivery, but managing EV fleets 
