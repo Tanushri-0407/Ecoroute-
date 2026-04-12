@@ -2,7 +2,6 @@ import os
 import textwrap
 from typing import List
 from openai import OpenAI
-from environment import DeliveryEnv, Reward
 
 API_KEY = os.getenv("HF_TOKEN") or os.getenv("API_KEY")
 API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
@@ -105,8 +104,12 @@ def calculate_score(packages_done: int, packages_needed: int,
 
 
 def run_task(task_name: str) -> None:
+    from environment import DeliveryEnvironment
+    from models import DeliveryAction
+
     client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
-    env = DeliveryEnv(mode=task_name)
+    env = DeliveryEnvironment()
+    env.set_mode(task_name)
 
     rewards: List[float] = []
     steps_taken = 0
@@ -126,13 +129,30 @@ def run_task(task_name: str) -> None:
                 break
 
             action = get_action(client, observation, message_history)
-            obs, reward_obj, done, info = env.step(action)
+            obs = env.step(DeliveryAction(action=action))
             observation = obs.model_dump()
 
-            reward = reward_obj.value
+            # Calculate reward
+            packages_needed = len(env.destinations)
+            packages_done = env.packages_delivered
+            battery_left = env.battery
+
+            delivery_score = packages_done / packages_needed
+            battery_score = (max(0, battery_left) / 100) * 0.1
+            efficiency = 1 - (step / env.max_steps)
+            reward = delivery_score * 0.7 + battery_score * 0.1 + efficiency * 0.2
+
+            # Check done
+            if env.battery <= 0:
+                done = True
+            if env.step_count >= env.max_steps:
+                done = True
+            if env.packages_delivered == len(env.destinations):
+                done = True
+
             rewards.append(reward)
             steps_taken = step
-            error = info.get("reason") if reward < 0 else None
+            error = None if reward >= 0 else "negative reward"
 
             log_step(
                 step=step,
