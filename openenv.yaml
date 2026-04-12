@@ -1,63 +1,23 @@
+spec_version: 1
 name: ecoroute
-version: "1.0.0"
-description: "EcoRoute - A Green Grid Logistics Simulator where an AI agent manages an electric delivery van, balancing battery life, delivery efficiency, and electricity costs."
-author: "Tanushri"
-
-environment:
-  entry_point: environment.py
-  class: DeliveryEnv
-
-action_space:
-  type: categorical
-  actions:
-    - move_to_center_1
-    - move_to_center_2
-    - move_to_center_3
-    - move_to_warehouse
-    - deliver
-    - charge
-    - wait
-
-observation_space:
-  battery:
-    type: float
-    range: [0, 100]
-  location:
-    type: string
-    values: [warehouse, center_1, center_2, center_3]
-  electricity_price:
-    type: string
-    values: [low, high]
-  packages_delivered:
-    type: integer
-  current_target:
-    type: string
-  step_count:
-    type: integer
-
+type: space
+runtime: fastapi
+app: app:app
+port: 8000
+metadata:
+  description: "EcoRoute - Green Grid Logistics Simulator for EV delivery fleet management"
+  author: "Tanushri"
+  version: "0.1.0"
 tasks:
-  - name: easy
+  - id: easy
+    name: "Easy: Single Delivery"
+    difficulty: "Easy"
     description: "1 delivery center, full battery, fixed low electricity price"
-    difficulty: easy
-    max_steps: 20
-
-  - name: medium
+  - id: medium
+    name: "Medium: Urban Delivery"
+    difficulty: "Medium"
     description: "2 delivery centers, 70% battery, dynamic electricity prices"
-    difficulty: medium
-    max_steps: 30
-
-  - name: hard
+  - id: hard
+    name: "Hard: Long-Haul Logistics"
+    difficulty: "Hard"
     description: "3 delivery centers, 40% battery, high prices, random traffic jams"
-    difficulty: hard
-    max_steps: 50
-
-reward:
-  delivery_success: 20
-  smart_charging: 2
-  expensive_charging: -10
-  movement_cost: -0.5
-  wrong_delivery: -5
-  charge_wrong_location: -5
-  battery_dead: -100
-  waiting: -0.1
-  time_limit: 0
