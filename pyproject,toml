@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecoroute"
+version = "0.1.0"
+description = "EcoRoute - Green Grid Logistics Simulator for EV delivery fleet management"
+requires-python = ">=3.10"
+dependencies = [
+    "openenv-core[core]>=0.2.2",
+    "openai",
+    "pydantic",
+    "fastapi",
+    "uvicorn",
+]
+
+[tool.setuptools]
+packages = ["ecoroute"]
