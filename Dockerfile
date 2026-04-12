@@ -1,6 +1,12 @@
 FROM python:3.10-slim
+
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+
+COPY pyproject.toml .
+RUN pip install --no-cache-dir "openenv-core[core]>=0.2.2" fastapi uvicorn openai pydantic
+
 COPY . .
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
